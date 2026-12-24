@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Roles · optapply{% endblock %}
+{% block body %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ active|length }} in progress · {{ link_only|length }} link only</p>
+    <h1>Roles</h1>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="/add">Add job</a>
+    <button class="btn" type="button" hx-post="/scout" hx-target="#toast" hx-swap="innerHTML">{{ icon("search", 16) }}Scout new roles</button>
+  </div>
+</header>
+
+<div class="filters" role="toolbar" aria-label="Filter roles" data-filter-group="roles">
+  <button class="filter on" type="button" data-filter="all" aria-pressed="true">All <span class="mono">{{ active|length }}</span></button>
+  <button class="filter" type="button" data-filter="you" aria-pressed="false">Waiting on you <span class="mono">{{ tally.you }}</span></button>
+  <button class="filter" type="button" data-filter="queued" aria-pressed="false">Queued <span class="mono">{{ tally.queued }}</span></button>
+</div>
+
+<section class="panel flush" aria-label="Roles in progress">
+  {% if active %}
+  <div class="table-wrap">
+    <table class="table" data-filter-target="roles">
+      <thead><tr><th scope="col">Role</th><th scope="col" class="hide-sm">Location</th><th scope="col" class="hide-sm">Site</th><th scope="col" class="num">Score</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      {% for job in active %}
+        {% set letters, mtone = monogram(job.company_label) %}
+        {% set label, tone = state_meta(job.state) %}
+        <tr data-group="{{ group[job.id] }}">
+          <td>
+            <div class="role-cell">
+              <span class="mono-badge sm tone-{{ mtone }}" aria-hidden="true">{{ letters }}</span>
+              <div><a class="row-link co" href="/job/{{ job.id }}">{{ job.company_label }}</a><div class="dim">{{ job.title_label }}</div><div class="place show-sm" title="{{ job.locations|join("; ") }}">{{ place(job) }}</div></div>
+            </div>
+          </td>
+          <td class="dim hide-sm" title="{{ job.locations|join("; ") }}">{{ place(job) }}</td>
+          <td class="hide-sm"><span class="site mono">{{ job.ats }}</span></td>
+          <td class="num">{% if job.score is not none %}<span class="score" style="--v: {{ job.score / 100 }}"><span class="score-bar"></span><b class="mono">{{ job.score }}</b></span>{% endif %}</td>
+          <td><span class="chip chip-{{ tone }}">{{ label }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty">{{ icon("roles", 26) }}<p class="empty-title">No roles in progress</p><p>Run a scout to pull in fresh postings and score them against your profile.</p></div>
+  {% endif %}
+</section>
+
+<section class="section" aria-labelledby="link-only">
+  <div class="section-head">
+    <h2 id="link-only">Link only <span class="dim mono">· {{ link_only|length }}</span></h2>
+    <p class="dim">No description could be fetched (Workday and similar). Apply on the site if one looks good.</p>
+  </div>
+  {% if link_only %}
+  <div class="panel flush">
+    <div class="table-wrap">
+      <table class="table compact">
+        <tbody>
+        {% for job in link_only %}
+          {% set letters, mtone = monogram(job.company_label) %}
+          <tr>
+            <td><div class="role-cell"><span class="mono-badge sm tone-{{ mtone }}" aria-hidden="true">{{ letters }}</span>
+              <div><a class="row-link co" href="/job/{{ job.id }}">{{ job.company_label }}</a><div class="dim">{{ job.title_label }}</div><div class="place show-sm" title="{{ job.locations|join("; ") }}">{{ place(job) }}</div></div></div></td>
+            <td class="dim hide-sm" title="{{ job.locations|join("; ") }}">{{ place(job) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+.env
+profile/answers.yaml
+data/
+.venv/
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.out
+.superpowers/
+.pytest_cache/
+.taste-skill/
+profile/transcript.pdf
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+profile/resume_fillin.pdf

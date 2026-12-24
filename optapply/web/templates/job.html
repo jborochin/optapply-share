@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ job.company_label }} · optapply{% endblock %}
+{% block body %}
+{% set letters, mtone = monogram(job.company_label) %}
+{% set label, tone = state_meta(job.state) %}
+<a class="back" href="/jobs" hx-boost="true">{{ icon("back", 16) }}Roles</a>
+<header class="page-head detail-head">
+  <div class="detail-id">
+    <span class="mono-badge lg tone-{{ mtone }}" aria-hidden="true">{{ letters }}</span>
+    <div>
+      <h1>{{ job.company_label }}</h1>
+      <p class="detail-sub">{{ job.title_label }} · {{ job.locations|join("; ") or "location n/a" }}</p>
+    </div>
+  </div>
+  <div class="head-actions">
+    {% if job.url|web_url %}<a class="btn btn-ghost" href="{{ job.url|web_url }}" target="_blank" rel="noopener">{{ icon("external", 16) }}Open posting</a>{% endif %}
+    {% if has_file(job, "resume.pdf") %}<a class="btn" href="/files/{{ job.id }}/resume.pdf" target="_blank" data-shot="{{ job.company_label }} · resume" data-src="/preview/{{ job.id }}/resume.pdf" data-path="{{ file_path(job, 'resume.pdf') }}" data-reveal="{{ '/reveal/%d/resume.pdf'|format(job.id) if can_reveal else '' }}">{{ icon("file", 16) }}Resume PDF</a>{% endif %}
+    {% if has_file(job, "cover_letter.pdf") %}<a class="btn" href="/files/{{ job.id }}/cover_letter.pdf" target="_blank" data-shot="{{ job.company_label }} · cover letter" data-src="/preview/{{ job.id }}/cover_letter.pdf" data-path="{{ file_path(job, 'cover_letter.pdf') }}" data-reveal="{{ '/reveal/%d/cover_letter.pdf'|format(job.id) if can_reveal else '' }}">{{ icon("file", 16) }}Cover letter</a>{% endif %}
+    {% if job.state == "awaiting_approval" %}<a class="btn btn-primary" href="/approve/{{ job.id }}">{{ icon("eye", 16) }}Review</a>{% endif %}
+  </div>
+</header>
+
+<div class="split detail">
+  <div class="stack">
+    {% if working %}{% include "_job_progress.html" %}{% endif %}
+    {% for other in sent %}
+      <p class="note">You already applied to this role: <a class="row-link" href="/application/{{ other.id }}">{{ other.company_label }} · {{ other.title_label }}</a></p>
+    {% endfor %}
+    {% if offer %}
+    <section class="panel">
+      <div class="panel-head"><h2>{{ "Try tailoring again" if offer == "retry" else "Apply to this one yourself" }}</h2></div>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <form class="add-form" method="post" action="/job/{{ job.id }}/tailor">
+        <div class="field">
+          <label for="tailor-description">Description <span class="dim">{{ "optional: replaces the one below" if job.description else "paste it if the link can't be read" }}</span></label>
+          <textarea id="tailor-description" name="description" class="input" rows="5">{{ typed }}</textarea>
+        </div>
+        <div class="btns"><span class="btns-gap"></span>
+          <button class="btn btn-primary" type="submit">{{ "Try again" if offer == "retry" else "Tailor a resume" }}</button></div>
+      </form>
+    </section>
+    {% endif %}
+    {% if solvable(job) or refill %}
+    <section class="panel" id="finish">
+      <div class="panel-head"><h2>The application form</h2></div>
+      {% set left = fill_missing(job.fill) %}
+      {% if solvable(job) %}
+        {% if left %}<p class="card-text">Left for you: {{ left|join(", ") }}</p>{% endif %}
+        {% if has_file(job, "filled.png") %}<a class="thumb-link" href="/files/{{ job.id }}/filled.png?v={{ fill_tag(job.fill) }}" target="_blank" data-shot="{{ job.company_label }} · the filled form"><img class="thumb" src="/files/{{ job.id }}/filled.png?v={{ fill_tag(job.fill) }}" alt="The filled application form"></a>{% endif %}
+        <div class="btns"><span class="btns-gap"></span>
+          <button class="btn btn-primary" hx-post="/solve/{{ job.id }}" hx-sync="this:drop" hx-target="#finish" hx-swap="innerHTML" title="Opens a browser window on your PC">{{ icon("external", 15) }}Finish on PC</button></div>
+      {% else %}
+        <p class="card-text dim">The form wasn't filled.</p>
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        <form class="btns" method="post" action="/job/{{ job.id }}/tailor"><span class="btns-gap"></span>
+          <button class="btn" type="submit">Try filling again</button></form>
+      {% endif %}
+    </section>
+    {% endif %}
+    <section class="panel">
+      <div class="panel-head"><h2>Match</h2><span class="chip chip-{{ tone }}">{{ label }}</span></div>
+      {% if job.score is not none %}
+        <div class="big-score"><span class="mono">{{ job.score }}</span><span class="dim">/100</span></div>
+        <p class="prose">{{ job.score_reason }}</p>
+      {% else %}
+        <p class="dim">Not scored yet.</p>
+      {% endif %}
+      {% if job.state_reason %}<p class="note">{{ job.state_reason }}</p>{% endif %}
+      <p class="url mono dim">{{ job.url|web_url }}</p>
+    </section>
+
+    {% if changeable %}
+    <section class="panel" id="status">
+      <div class="panel-head"><h2>Change status</h2></div>
+      <div class="choices">
+        {% for s in statuses %}
+          <button class="btn" hx-post="/job/{{ job.id }}/status" hx-vals='{"status": "{{ s }}", "from": "{{ job.state }}"}' hx-sync="closest .panel:drop" hx-target="#status" hx-swap="innerHTML">{{ s }}</button>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if job.description %}
+    <section class="panel">
+      <details class="disclose"><summary>Job description</summary><div class="prose desc">{{ job.description }}</div></details>
+    </section>
+    {% endif %}
+  </div>
+
+  <section class="panel" aria-labelledby="history">
+    <div class="panel-head"><h2 id="history">History</h2></div>
+    <ol class="timeline">
+      {% for from_state, to_state, reason in events %}
+        {% set tl, tt = state_meta(to_state) %}
+        <li><span class="feed-dot tone-{{ tt }}" aria-hidden="true"></span>
+          <div><b>{{ from_state or "new" }} → {{ to_state }}</b>{% if reason %}<div class="dim">{{ reason }}</div>{% endif %}</div></li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+# Copy to profile/answers.yaml (gitignored) and fill in. Blank answers are asked on Telegram when a form needs them.
+# Sensitive values are only ever used as written here, or through a question wording you confirmed on Telegram.
+# CHECK EVERY VALUE BELOW: the filled-in ones are samples, and optapply puts them on real applications.
+sensitive:
+  work_authorized_us: "Yes"
+  requires_sponsorship: "No"
+  us_citizen: "Yes"
+  located_in_us: "Yes"
+  home_address: ""                          # full street address, city, state, zip
+  current_location: ""
+  salary_expectation: ""
+  willing_to_relocate: ""
+  earliest_start: ""
+  gender: ""
+  race: ""
+  veteran_status: ""
+  disability_status: ""
+general:
+  graduation: "May 2027"
+  school: "University of Minnesota Twin-Cities"
+  degree: "B.S. Computer Engineering"
+  major: "Computer Engineering"             # "Discipline" / "Field of Study"
+  how_did_you_hear: ""
+documents:                                  # uploaded when a file question names the key ("...your transcript")
+  transcript: ""                            # e.g. transcript.pdf in this folder, or a full path
+learned: {}

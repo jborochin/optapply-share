@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>live widgets</title>
+<style>.listbox{border:1px solid #999} .hidden{display:none}</style></head>
+<body>
+<form id="application-form">
+  <!-- choices exist only while the dropdown is open (React-select style), owned via aria-controls -->
+  <label for="hispanic">Are you Hispanic/Latino?*</label>
+  <input id="hispanic" role="combobox" type="text" autocomplete="off" aria-required="true">
+  <div id="race-wrap" class="hidden">
+    <label for="race">Please identify your race*</label>
+    <input id="race" role="combobox" type="text" autocomplete="off" aria-required="true">
+  </div>
+
+  <!-- a second open list elsewhere on the page must never leak into another field's choices -->
+  <div role="listbox" id="phone-list"><div role="option">Afghanistan+93</div><div role="option">Albania+355</div></div>
+
+  <!-- type to search: shows the first 100 schools until you type -->
+  <label for="school">School*</label>
+  <input id="school" role="combobox" type="text" autocomplete="off">
+
+  <div class="hidden"><label for="sig">Name</label><input id="sig" type="text" name="sig"></div>
+  <input id="resume" type="file" style="position:absolute;width:1px;height:1px;opacity:0">
+  <label for="visible-text">Visible</label><input id="visible-text" type="text">
+</form>
+<script>
+const CHOICES = {hispanic: ["Yes", "No", "Decline To Self Identify"],
+                 race: ["Asian", "White", "Decline To Self Identify"]};
+const SCHOOLS = [];
+for (let i = 0; i < 300; i++) SCHOOLS.push("Aardvark College " + i);
+SCHOOLS.push("University of Minnesota - Denver", "University of Minnesota - Twin-Cities",
+             "University of Minnesota Springfield");
+let open = null;
+function close() { if (open) { open.remove(); open = null; } }
+function show(input, items) {
+  close();
+  const list = document.createElement('div');
+  list.id = input.id + '-listbox'; list.setAttribute('role', 'listbox'); list.className = 'listbox';
+  for (const t of items) {
+    const o = document.createElement('div'); o.setAttribute('role', 'option');
+    for (const line of t.split('|')) { const l = document.createElement('div'); l.textContent = line; o.appendChild(l); }
+    o.addEventListener('mousedown', e => { e.preventDefault(); choose(input, t.split('|')[0]); });
+    list.appendChild(o);
+  }
+  input.insertAdjacentElement('afterend', list);
+  input.setAttribute('aria-controls', list.id);
+  open = list;
+}
+function choose(input, t) {
+  input.value = t; input.setAttribute('data-chosen', t); close();
+  if (input.id === 'hispanic') document.getElementById('race-wrap').classList.toggle('hidden', t !== 'No');
+}
+for (const id of ['hispanic', 'race']) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', () => show(el, CHOICES[id]));
+}
+const school = document.getElementById('school');
+function schoolList() {
+  const q = school.value.toLowerCase();
+  return (q ? SCHOOLS.filter(s => s.toLowerCase().includes(q)) : SCHOOLS).slice(0, 100);
+}
+school.addEventListener('click', () => show(school, schoolList()));
+school.addEventListener('input', () => setTimeout(() => show(school, schoolList()), 150));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+</script>
+</body></html>

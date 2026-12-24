@@ -1,0 +1,28 @@
+<section class="panel" id="phone-panel">
+  <div class="panel-head"><h2>Phone access</h2>
+    <span class="chip {{ 'chip-red' if phone.public else ('chip-lime' if phone.on and phone.port == port else 'chip-grey') }} mono">
+      {{ "public!" if phone.public else ("on" if phone.on and phone.port == port else ("other app" if phone.on else "off")) }}</span></div>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if message %}<p class="ok">{{ message }}</p>{% endif %}
+  {% if phone.note %}
+    <p class="hint">{{ phone.note }}</p>
+  {% else %}
+    {% if phone.public %}<p class="error">The dashboard is reachable from the whole internet (Tailscale Funnel). Turn phone access off to close it.</p>{% endif %}
+    {% if phone.on and phone.port != port %}<p class="hint">Your Tailscale address currently points at another copy of the dashboard (port {{ phone.port }}). Switch it to this app to use it from your phone.</p>{% endif %}
+    {% if phone.url() and phone.port == port %}
+      <dl class="kv"><dt>Address</dt><dd class="mono"><a href="{{ phone.url() }}" target="_blank" rel="noopener">{{ phone.url() }}</a>
+        <button class="btn btn-ghost" type="button" data-copy="{{ phone.url() }}">Copy</button></dd></dl>
+      <p class="hint">Open this on your phone (Tailscale on, same account), then Share → Add to Home Screen.</p>
+    {% endif %}
+    <div class="head-actions">
+      {% if not phone.on or phone.port != port %}
+        <button class="btn btn-primary" type="button" hx-post="/phone/on" hx-target="#phone-panel" hx-swap="outerHTML">{{ "Switch to this app" if phone.on else "Turn on" }}</button>
+      {% endif %}
+      {% if phone.on or phone.public %}
+        <button class="btn" type="button" hx-post="/phone/off" hx-target="#phone-panel" hx-swap="outerHTML"
+                hx-confirm="Turn off phone access? Your phone will lose the dashboard until you turn it on here again.">Turn off</button>
+      {% endif %}
+    </div>
+  {% endif %}
+  <p class="hint">Only your own devices on your Tailscale network can open it. Nothing is put on the public internet.</p>
+</section>

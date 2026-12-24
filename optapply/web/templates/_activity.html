@@ -1,0 +1,21 @@
+{% if events %}
+<ol class="feed">
+  {% for e in events %}
+    <li>
+      <a class="feed-item" href="/job/{{ e.job_id }}">
+        <span class="feed-dot tone-{{ e.tone }}" aria-hidden="true"></span>
+        <span class="feed-body">
+          <span class="feed-title">{{ e.verb }}</span>
+          <span class="feed-sub">{{ e.company }} · {{ e.title }}</span>
+        </span>
+        <time class="feed-time mono" datetime="{{ e.at }}">{{ e.ago }}</time>
+      </a>
+    </li>
+  {% endfor %}
+</ol>
+{% else %}
+<div class="empty small">
+  {{ icon("search", 22) }}
+  <p>Nothing yet. Activity shows up here as soon as the agent finds its first roles.</p>
+</div>
+{% endif %}

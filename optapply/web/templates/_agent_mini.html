@@ -1,0 +1,8 @@
+<div class="mini">
+  <span class="dot {{ 'run' if running }}"></span>
+  <span class="mini-text">
+    <b>{{ "Agent working" if running else "Agent idle" }}</b>
+    {% if not running and next %}<span class="dim">Next {{ next_when }} <span class="mono">{{ next.at.strftime("%H:%M") }}</span></span>
+    {% elif not running %}<span class="dim">Nothing scheduled</span>{% endif %}
+  </span>
+</div>

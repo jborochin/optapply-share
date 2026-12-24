@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Local test form</title>
+<style>.listbox{border:1px solid #999} .hidden{display:none}</style></head>
+<body>
+<form id="application-form" action="thanks.html" method="get">
+  <label for="name">Name</label><input id="name" name="name" type="text">
+  <label for="about">About</label><textarea id="about" name="about"></textarea>
+  <label for="native">Native select</label>
+  <select id="native" name="native"><option value="">Select ...</option><option value="Male">Male</option><option value="Female">Female</option></select>
+  <label for="combo">Combobox</label>
+  <input id="combo" role="combobox" type="text" autocomplete="off">
+  <div id="combo-list" class="listbox hidden" role="listbox">
+    <div role="option">Yes</div><div role="option">No</div><div role="option">Not sure</div>
+  </div>
+  <label for="city">City</label>
+  <input id="city" role="combobox" type="text" autocomplete="off">
+  <div id="city-list" class="listbox hidden" role="listbox"></div>
+  <fieldset><legend>Radio</legend>
+    <label><input type="radio" name="radio" value="Yes">Yes</label>
+    <label><input type="radio" name="radio" value="No">No</label>
+  </fieldset>
+  <label><input type="checkbox" id="agree" name="agree" value="Yes">Agree</label>
+  <div class="yesno"><label for="yn">Buttons?</label><button type="button" onclick="document.getElementById('yn').value='Yes'">Yes</button><button type="button" onclick="document.getElementById('yn').value='No'">No</button><input id="yn" type="hidden"></div>
+  <label for="resume">Attach</label><input id="resume" name="resume" type="file">
+  <button type="submit">Submit application</button>
+</form>
+<div class="grecaptcha-badge" style="width:256px;height:60px">
+  <iframe title="reCAPTCHA" src="https://www.recaptcha.net/recaptcha/enterprise/anchor?k=x" srcdoc="<p>badge</p>" style="width:256px;height:60px"></iframe>
+</div>
+<script>
+  const combo = document.getElementById('combo'), list = document.getElementById('combo-list');
+  combo.addEventListener('click', () => list.classList.remove('hidden'));
+  combo.addEventListener('input', () => list.classList.remove('hidden'));
+  list.querySelectorAll('[role=option]').forEach(o => o.addEventListener('click', () => {
+    combo.value = o.textContent; combo.dataset.chosen = o.textContent; list.classList.add('hidden');
+  }));
+  const city = document.getElementById('city'), cityList = document.getElementById('city-list');
+  city.addEventListener('input', () => {
+    setTimeout(() => {
+      cityList.innerHTML = '';
+      ['Minneapolis, Minnesota, United States', 'Minneapolis County, Minnesota'].forEach(t => {
+        const d = document.createElement('div'); d.setAttribute('role', 'option'); d.textContent = t;
+        d.addEventListener('click', () => { city.value = t; city.dataset.chosen = t; cityList.classList.add('hidden'); });
+        cityList.appendChild(d);
+      });
+      cityList.classList.remove('hidden');
+    }, 200);
+  });
+</script>
+</body></html>

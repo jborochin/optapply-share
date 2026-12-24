@@ -1,0 +1,27 @@
+# What optapply looks for. Edit freely; it's read at the start of every run.
+roles: [software engineer, backend, machine learning]       # the scorer treats other kinds of role as a dealbreaker
+categories: [Software, AI/ML/Data, Software Engineering]    # SimplifyJobs categories to keep
+exclude_title_words: [senior, sr, staff, principal, lead, manager, director, intern, internship, co-op]
+allow_title_phrases: [member of technical staff]   # the standard new-grad title at AI labs
+preferred_locations: [Denver]          # +5 score bonus
+country: US                             # non-US postings are dropped
+score_threshold: 45
+max_tailor_per_run: 40
+lookback_days: 14                       # how far back to take postings
+# Auto-apply. dry_run fills forms and asks you to approve each one on Telegram; live submits clean
+# forms by itself. Only this file can switch it.
+apply_mode: dry_run
+daily_submit_cap: 30                    # submissions per day (local midnight to midnight)
+per_company_open_cap: 3                 # open applications per company
+apply_pacing_seconds: 20                # wait between forms
+# Your own writing guides (folders in ~/.claude/skills) whose advice goes into each prompt.
+# optapply's truthfulness rules always win over them.
+skills:
+  tailor: []
+  answers: []
+  cover_letter: []
+  scoring: []
+
+# Each application is appended to this Google Sheet (see "Google Sheet" in the README). Empty turns it off.
+google_sheet_id: ""
+google_sheet_tab: Sheet1

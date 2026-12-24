@@ -1,0 +1,91 @@
+{% set job = item.job %}
+{% set kinds = {"code": ("ENTER CODE", "amber", "mail"), "approve": ("APPROVE", "lime", "eye"),
+                "answer": ("ANSWER", "sky", "question"), "tech": ("RESUME TECH", "sky", "code"),
+                "yourself": ("APPLY YOURSELF", "amber", "user"), "manual": ("APPLY YOURSELF", "amber", "user"),
+                "check": ("CHECK THIS ONE", "red", "alert"), "captcha": ("SOLVE CAPTCHA", "amber", "eye")} %}
+{% set tag, tone, ic = kinds[item.kind] %}
+{% if item.kind == "captcha" and job.state == "solving" %}{% set tag = "ON YOUR PC" %}{% endif %}
+{% set company = job.company_label if job else (item.tech.company or "Unknown company") %}
+{% set title = job.title_label if job else (item.tech.title or "Unknown role") %}
+{% set letters, mtone = monogram(company) %}
+<article class="card">
+  <div class="card-head">
+    <span class="mono-badge tone-{{ mtone }}" aria-hidden="true">{{ letters }}</span>
+    <div class="card-id">
+      <div class="co">{{ company }}</div>
+      <div class="card-title">{{ title }}</div>
+      {% if job %}<div class="card-place" title="{{ job.locations|join("; ") }}">{{ place(job) }}</div>{% endif %}
+    </div>
+    <span class="tag tag-{{ tone }}">{{ icon(ic, 13) }}{{ tag }}{% if item.kind == "approve" and job.score is not none %} · score {{ job.score }}{% endif %}{% if item.kind == "answer" and item.field.sensitive %} · sensitive{% endif %}</span>
+  </div>
+
+{% if item.kind == "code" %}
+  <p class="card-text">Paste the verification code {{ job.company }} just emailed you. The form is open and waiting (about 10 minutes).</p>
+  {% if has_file(job, "after_submit.png") %}<a class="thumb-link" href="/files/{{ job.id }}/after_submit.png" target="_blank" data-shot="{{ job.company_label }} · the page asking for the code"><img class="thumb" src="/files/{{ job.id }}/after_submit.png" alt="The page asking for the code"></a>{% endif %}
+  <form class="inline-form" hx-post="/code/{{ job.id }}" hx-target="closest .card" hx-swap="innerHTML" hx-sync="this:drop">
+    <label class="sr-only" for="code-{{ job.id }}">Verification code</label>
+    <input id="code-{{ job.id }}" name="code" class="input mono" autocomplete="one-time-code" inputmode="text" placeholder="Code from the email" autofocus>
+    <button class="btn btn-primary" type="submit">Send code</button>
+  </form>
+{% elif item.kind == "approve" %}
+  <a class="approve-link" href="/approve/{{ job.id }}">
+    {% if has_file(job, "filled.png") %}<img class="thumb" src="/files/{{ job.id }}/filled.png" alt="The filled application form">{% endif %}
+    <span class="card-cta">Review the filled form {{ icon("next", 16) }}</span>
+  </a>
+{% elif item.kind == "answer" %}
+  {% set field = item.field %}
+  {% if field.options and (field.options|length <= 8 or field.kind == "multiselect") %}<p class="card-q">{{ field.label }}</p>
+  {% else %}<label class="card-q" for="field-{{ field.id }}">{{ field.label }}</label>{% endif %}
+  {% if field.proposal %}<p class="card-text dim">Suggested: {{ show_choices(field.proposal) }}</p>{% endif %}
+  {% include "_field_form.html" %}
+  {% if item.lead and solvable(job) %}
+    <div class="btns">
+      <span class="card-text dim">Or fill this and the rest yourself in the prefilled form.</span>
+      <span class="btns-gap"></span>
+      <button class="btn" hx-post="/solve/{{ job.id }}" hx-sync="closest .card:drop" hx-target="closest .card" hx-swap="innerHTML" title="Opens a browser window on your PC">{{ icon("external", 15) }}Finish on PC</button>
+    </div>
+  {% endif %}
+{% elif item.kind == "tech" %}
+  {% set q = item.tech %}
+  <p class="card-q">Did you use {{ q.term }} at {{ entry(q.entry_id) }}?</p>
+  <blockquote class="card-quote">“{{ q.rewrite }}”</blockquote>
+  <div class="btns">
+    <button class="btn btn-primary" hx-post="/tech/{{ q.id }}" hx-vals='{"confirmed": "yes"}' hx-target="closest .card" hx-swap="innerHTML">Yes</button>
+    <button class="btn" hx-post="/tech/{{ q.id }}" hx-vals='{"confirmed": "no"}' hx-target="closest .card" hx-swap="innerHTML">No</button>
+  </div>
+{% else %}
+  {% set done, skip = done_labels[item.kind] %}
+  {% set reason = job.state_reason or ("No form filler for this site" if item.kind == "manual" else "") %}
+  {% if reason %}<p class="card-text dim">{{ reason }}</p>{% endif %}
+  {% if item.kind == "captcha" %}
+    {% if job.state == "solving" %}
+      <p class="card-text">The form is open, filled in, in a browser window on your PC. Finish what's outlined there and press Submit; this card clears when the confirmation shows (the window waits about 15 minutes).</p>
+    {% else %}
+      <p class="card-text">A captcha appeared when submitting. Press <strong>Open on PC</strong> (it opens on your computer's screen, not this device): the form opens filled in, you solve the captcha and press Submit.</p>
+    {% endif %}
+    {% if has_file(job, "after_submit.png") %}<a class="thumb-link" href="/files/{{ job.id }}/after_submit.png" target="_blank" data-shot="{{ job.company_label }} · the page with the captcha"><img class="thumb" src="/files/{{ job.id }}/after_submit.png" alt="The page with the captcha"></a>{% endif %}
+  {% endif %}
+  {% if item.kind == "check" %}
+    <p class="card-text">The submit wasn't confirmed. Check whether it went through.</p>
+    {% if has_file(job, "after_submit.png") %}<a class="thumb-link" href="/files/{{ job.id }}/after_submit.png" target="_blank" data-shot="{{ job.company_label }} · the page after submit"><img class="thumb" src="/files/{{ job.id }}/after_submit.png" alt="The page after submit"></a>
+    {% elif has_file(job, "filled.png") %}<a class="thumb-link" href="/files/{{ job.id }}/filled.png?v={{ fill_tag(job.fill) }}" target="_blank" data-shot="{{ job.company_label }} · the filled form"><img class="thumb" src="/files/{{ job.id }}/filled.png?v={{ fill_tag(job.fill) }}" alt="The filled application form"></a>{% endif %}
+  {% endif %}
+  {% set left = fill_missing(job.fill) if item.kind == "yourself" else [] %}
+  {% if item.kind == "yourself" and has_file(job, "filled.png") %}<a class="thumb-link" href="/files/{{ job.id }}/filled.png?v={{ fill_tag(job.fill) }}" target="_blank" data-shot="{{ job.company_label }} · the filled form"><img class="thumb" src="/files/{{ job.id }}/filled.png?v={{ fill_tag(job.fill) }}" alt="The filled application form"></a>{% endif %}
+  {% if left %}<p class="card-text">Left for you: {{ left|join(", ") }}. Press <strong>Finish on PC</strong> to open the form with everything else filled in.</p>{% endif %}
+  {% set prepared = fill_answers(job.fill) %}
+  {% if prepared and item.kind != "check" %}
+    <details class="disclose"><summary>Prepared answers ({{ prepared|length }})</summary>
+      <dl class="answers">{% for label, value in prepared %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+    </details>
+  {% endif %}
+  <div class="btns">
+    {% if job.url|web_url %}<a class="btn btn-ghost" href="{{ job.url|web_url }}" target="_blank" rel="noopener">{{ icon("external", 15) }}Open link</a>{% endif %}
+    {% if has_file(job, "resume.pdf") %}<a class="btn btn-ghost" href="/files/{{ job.id }}/resume.pdf" target="_blank" data-shot="{{ job.company_label }} · resume" data-src="/preview/{{ job.id }}/resume.pdf" data-path="{{ file_path(job, 'resume.pdf') }}" data-reveal="{{ '/reveal/%d/resume.pdf'|format(job.id) if can_reveal else '' }}">{{ icon("file", 15) }}Resume</a>{% endif %}
+    {% if solvable(job) %}<button class="btn" hx-post="/solve/{{ job.id }}" hx-sync="closest .card:drop" hx-target="closest .card" hx-swap="innerHTML" title="Opens a browser window on your PC">{{ icon("external", 15) }}{{ "Open on PC" if item.kind == "captcha" else "Finish on PC" }}</button>{% endif %}
+    <span class="btns-gap"></span>
+    <button class="btn" hx-post="/job/{{ job.id }}/status" hx-vals='{"status": "skipped", "from": "{{ job.state }}"}' hx-sync="closest .card:drop" hx-target="closest .card" hx-swap="innerHTML">{{ skip }}</button>
+    <button class="btn btn-primary" hx-post="/job/{{ job.id }}/status" hx-vals='{"status": "applied", "from": "{{ job.state }}"}' hx-sync="closest .card:drop" hx-target="closest .card" hx-swap="innerHTML">{{ done }}</button>
+  </div>
+{% endif %}
+</article>

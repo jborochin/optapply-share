@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Settings · optapply{% endblock %}
+{% block body %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Read from profile/preferences.yaml at the start of every run</p>
+    <h1>Settings</h1>
+  </div>
+  <div class="head-actions" id="runs">
+    <button class="btn" type="button" hx-post="/apply" hx-target="#toast" hx-swap="innerHTML">{{ icon("send", 16) }}Apply now</button>
+    <button class="btn btn-primary" type="button" hx-post="/run" hx-target="#toast" hx-swap="innerHTML">{{ icon("play", 16) }}Run now</button>
+  </div>
+</header>
+
+<div class="split even">
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Applying</h2></div>
+      <dl class="kv">
+        <dt>Apply mode</dt><dd><span class="chip {{ 'chip-lime' if prefs.apply_mode == 'live' else 'chip-grey' }} mono">{{ prefs.apply_mode }}</span></dd>
+        <dt>Submitted today</dt><dd class="mono">{{ today }} of {{ prefs.daily_submit_cap }}</dd>
+        <dt>Open applications per company</dt><dd class="mono">at most {{ prefs.per_company_open_cap }}</dd>
+        <dt>Wait between forms</dt><dd class="mono">{{ prefs.apply_pacing_seconds }}s</dd>
+      </dl>
+      <p class="hint">To go live or change caps, edit profile/preferences.yaml on your PC. The app can't switch modes, so nothing you tap here can start submitting by itself.</p>
+    </section>
+
+    {% if phone is not none %}{% include "_phone.html" %}{% endif %}
+
+    <section class="panel">
+      <div class="panel-head"><h2>Recent runs</h2></div>
+      {% for name, run in (("Last run", last_run), ("Last apply run", last_apply)) %}
+        <div class="run-row">
+          <div class="run-name">{{ name }}</div>
+          {% if run %}
+            <div class="mono dim">{{ run.at[:16].replace("T", " ") }} UTC</div>
+            {% if run.ok %}<div class="toks">{% for part in summary_parts(run.summary) %}<span class="tok">{{ part }}</span>{% endfor %}</div>
+            {% else %}<div class="error">failed: {{ run.error }}</div>{% endif %}
+          {% else %}<div class="dim">none yet</div>{% endif %}
+        </div>
+      {% endfor %}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Finding roles</h2></div>
+      <dl class="kv">
+        <dt>Score threshold</dt><dd class="mono">{{ prefs.score_threshold }}</dd>
+        <dt>Look back</dt><dd class="mono">{{ prefs.lookback_days }} days</dd>
+        <dt>Resumes per run</dt><dd class="mono">at most {{ prefs.max_tailor_per_run }}</dd>
+        <dt>Country</dt><dd class="mono">{{ prefs.country }}</dd>
+        <dt>Model backend</dt><dd class="mono">{{ backend }}</dd>
+        {% if backend == "claude-code" %}<dt>Claude sign-in</dt><dd><span class="chip {{ 'chip-red' if claude_expired else 'chip-lime' }} mono">{{ "expired" if claude_expired else "ok" }}</span>
+          <button class="btn btn-ghost" type="button" hx-post="/claude/renew" hx-target="#toast" hx-swap="innerHTML">Renew</button></dd>{% endif %}
+      </dl>
+      <div class="chip-group"><span class="chip-group-label">Roles</span>{% for r in prefs.roles %}<span class="chip chip-grey">{{ r }}</span>{% endfor %}</div>
+      <div class="chip-group"><span class="chip-group-label">Categories</span>{% for r in prefs.categories %}<span class="chip chip-grey">{{ r }}</span>{% endfor %}</div>
+      <div class="chip-group"><span class="chip-group-label">Preferred places</span>{% for r in prefs.preferred_locations %}<span class="chip chip-lime">{{ r }}</span>{% endfor %}</div>
+      <div class="chip-group"><span class="chip-group-label">Titles left out</span>{% for r in prefs.exclude_title_words %}<span class="chip chip-red">{{ r }}</span>{% endfor %}</div>
+    </section>
+
+    {% if openable %}
+    <section class="panel">
+      <div class="panel-head"><h2>Files</h2></div>
+      <ul class="files-list">
+        {% for key, rel in openable.items() %}
+          <li><span class="mono">{{ rel }}</span>
+            <button class="btn btn-ghost" type="button" hx-post="/open/{{ key }}" hx-target="#toast" hx-swap="innerHTML">{{ icon("folder", 15) }}Open</button></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

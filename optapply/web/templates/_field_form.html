@@ -1,0 +1,32 @@
+{% if field.kind == "multiselect" and field.options %}
+  {% set limit = choice_limit(field.label) %}
+  {% set suggested = (field.proposal or "").split("
+") %}
+  <form class="stack-form" hx-post="/field/{{ field.id }}" hx-target="closest .card" hx-swap="innerHTML" hx-sync="this:drop">
+    <p class="card-text dim">{{ "Pick up to %d" % limit if limit else "Pick all that apply" }}</p>
+    <div class="choices">
+      {% for opt in field.options %}
+        <label class="choice"><input type="checkbox" name="value" value="{{ opt }}" {{ 'checked' if opt in suggested }}><span>{{ opt }}</span></label>
+      {% endfor %}
+    </div>
+    <div class="btns"><span class="btns-gap"></span><button class="btn btn-primary" type="submit">Save answer</button></div>
+  </form>
+{% elif field.options and field.options|length <= 8 %}  <div class="choices">
+    {% for opt in field.options %}
+      <button class="btn {{ 'btn-primary' if opt == field.proposal }}" hx-post="/field/{{ field.id }}" hx-vals='{"value": {{ opt|tojson }}}'
+              hx-target="closest .card" hx-swap="innerHTML" hx-sync="closest .card:drop">{{ opt }}</button>
+    {% endfor %}
+  </div>
+{% else %}
+  <form class="stack-form" hx-post="/field/{{ field.id }}" hx-target="closest .card" hx-swap="innerHTML" hx-sync="this:drop">
+    <label class="sr-only" for="field-{{ field.id }}">{{ field.label }}</label>
+    {% if field.options %}
+      <select id="field-{{ field.id }}" name="value" class="input">{% for opt in field.options %}<option {{ 'selected' if opt == field.proposal }}>{{ opt }}</option>{% endfor %}</select>
+    {% elif field.kind == "textarea" %}
+      <textarea id="field-{{ field.id }}" name="value" class="input" rows="4"></textarea>
+    {% else %}
+      <input id="field-{{ field.id }}" name="value" class="input" placeholder="{{ field.proposal or 'Your answer' }}" autocomplete="off">
+    {% endif %}
+    <div class="btns"><span class="btns-gap"></span><button class="btn btn-primary" type="submit">Save answer</button></div>
+  </form>
+{% endif %}

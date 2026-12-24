@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="optapply">
+  <meta name="theme-color" content="#0f0f0f">
+  <meta name="description" content="optapply finds new-grad roles, tailors a resume to each match and fills the applications.">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icon-180.png">
+  <link rel="icon" href="/static/icon-192.png">
+  <link rel="preload" href="/static/fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/app.css?v={{ static_v('app.css') }}">
+  <script>(function(){try{var t=localStorage.getItem("optapply-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/app.js?v={{ static_v('app.js') }}" defer></script>
+  <title>{% block title %}optapply{% endblock %}</title>
+</head>
+<body class="{{ 'is-desktop' if desktop }}">
+  <a class="skip" href="#main">Skip to content</a>
+  {% set nav = [("inbox", "/", "Overview", "overview"), ("jobs", "/jobs", "Roles", "roles"),
+                ("applied", "/applied", "Applied", "applied"), ("schedule", "/schedule", "Schedule", "schedule"),
+                ("settings", "/settings", "Settings", "settings")] %}
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="/" aria-label="optapply overview">
+        <span class="mark" aria-hidden="true"><span></span></span>
+        <span class="brand-name">optapply</span>
+      </a>
+      <nav class="side-nav" aria-label="Main" hx-boost="true">
+        {% for key, href, label, ic in nav %}
+          <a href="{{ href }}" class="nav-item{{ ' on' if tab == key }}" {% if tab == key %}aria-current="page"{% endif %}>
+            {{ icon(ic) }}<span>{{ label }}</span>
+            {% if key == "inbox" and count %}<span class="badge" aria-label="{{ count }} need you">{{ count }}</span>{% endif %}
+          </a>
+        {% endfor %}
+      </nav>
+      <div class="side-foot">
+        <div hx-get="/agent/mini" hx-trigger="load, every 5s" hx-swap="innerHTML">
+          <div class="mini"><span class="dot {{ 'run' if running }}"></span><span>{{ "Agent working" if running else "Agent idle" }}</span></div>
+        </div>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch light or dark theme">
+          <span class="when-dark">{{ icon("sun", 16) }}</span><span class="when-light">{{ icon("moon", 16) }}</span>
+          <span class="theme-label">Theme</span>
+        </button>
+      </div>
+    </aside>
+    <main id="main" class="main" tabindex="-1">
+      {# Phones: a Home Screen app has no browser toolbar, so reload lives here (pages have their own back links) #}
+      <div class="appbar">
+        <span aria-hidden="true"></span>
+        <span class="appbar-title">optapply</span>
+        <button class="icon-btn" type="button" data-refresh aria-label="Refresh">{{ icon("refresh", 20) }}</button>
+      </div>
+      {% if claude_expired %}
+      <div class="banner banner-error" role="alert">
+        <span>Claude's sign-in has expired, so scoring and resumes are paused.</span>
+        <button class="btn" type="button" hx-post="/claude/renew" hx-target="#toast" hx-swap="innerHTML">Renew sign-in</button>
+      </div>
+      {% endif %}
+      <div class="page" data-enter>{% block body %}{% endblock %}</div>
+    </main>
+  </div>
+  <nav class="tabs" aria-label="Main" hx-boost="true">
+    {% for key, href, label, ic in nav %}
+      <a href="{{ href }}" class="{{ 'on' if tab == key }}" {% if tab == key %}aria-current="page"{% endif %}>
+        <span class="tab-ic">{{ icon(ic, 20) }}{% if key == "inbox" and count %}<span class="badge">{{ count }}</span>{% endif %}</span>
+        <span>{{ label }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head">
+      <span class="viewer-title" id="viewer-title">Screenshot</span>
+      <span class="viewer-pos mono" id="viewer-pos" aria-hidden="true"></span>
+      <a class="icon-btn" id="viewer-file" href="#" target="_blank" hidden aria-label="Open the PDF" title="Open the PDF">{{ icon("external", 18) }}</a>
+      <button class="icon-btn" type="button" data-viewer-close aria-label="Close">{{ icon("x", 20) }}</button>
+    </div>
+    <div class="viewer-path" id="viewer-path" hidden>
+      <code class="mono" id="viewer-path-text"></code>
+      <button class="btn btn-ghost" type="button" data-copy-path>Copy path</button>
+      <button class="btn btn-ghost" type="button" id="viewer-reveal" data-reveal-file hidden>{{ icon("folder", 15) }}<span>Show in folder</span></button>
+    </div>
+    <div class="viewer-body">
+      <div class="viewer-scroll" id="viewer-scroll" tabindex="0">
+        <p class="viewer-note" id="viewer-wait" hidden>Drawing the pages…</p>
+        <p class="viewer-note" id="viewer-error" hidden>Couldn't show it here. Use the open button above to open the file itself.</p>
+        <img id="viewer-img" alt="">
+      </div>
+      <div class="viewer-rail" id="viewer-rail" hidden><div class="viewer-knob" id="viewer-knob"></div></div>
+    </div>
+  </dialog>
+</body>
+</html>

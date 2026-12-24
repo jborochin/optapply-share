@@ -1,0 +1,175 @@
+# Master profile: the only source of truth for tailored resumes.
+# THIS IS A MADE-UP SAMPLE PERSON. Replace everything here with your own details before you run optapply.
+# The tailoring step may select, reorder and reword bullets, but every claim must trace back to a bullet here.
+# Markup: **bold** for emphasis. Write plain characters (95%, 1,000, <10ms); the renderer escapes them for LaTeX.
+# Every id must be unique. `render-baseline` uses the first three projects.
+# Claude Code belongs in Skills only: never in a bullet or a project tech list.
+
+contact:
+  name: Alex Sample
+  phone: 555-010-0199
+  email: alexsample@example.com
+  linkedin: linkedin.com/in/alexsample
+  github: github.com/alexsample
+
+education:
+  - school: University of Minnesota at Twin-Cities
+    location: Minneapolis, MN
+    degree: Bachelor of Science in Computer Engineering
+    gpa: "3.50/4.00"
+    dates: August 2023 -- May 2027
+    coursework:
+      - Data Structures
+      - Algorithms
+      - Operating Systems
+      - Databases
+      - Machine Learning
+      - Computer Networks
+      - Software Engineering
+      - Applied Statistics
+
+experience:
+  - id: northwind
+    title: Software Engineer Intern
+    company: Northwind Inc.
+    tech: [Oracle, JaCoCo, REST APIs]  # used here, not named in a bullet
+    location: Denver, CO
+    dates: May 2026 -- August 2026
+    bullets:
+      - id: northwind-1
+        text: "Built a shipment-tracking service (Java/Spring Boot, React/TypeScript) **adopted by 8 teams** across 30+ Northwind Fleet microservices, letting teams trace and correct orders without a support ticket and **cutting lookup time from 2 hours to 10 minutes**"
+      - id: northwind-3
+        text: "Designed a RESTful import API for per-region, per-carrier, and batch uploads, **removing a 2,000-row file limit** and **cutting partner onboarding from 3 days to 15 minutes**"
+      - id: northwind-2
+        text: "Kept order lookup at **99.5% availability through database outages** with a two-tier fallback, serving **400 requests per second at 45 ms p99** latency, instrumented with Micrometer"
+      - id: northwind-4
+        text: "Shipped to production with **91% line and 84% branch coverage** and zero data-loss incidents"
+
+  - id: brightleaf
+    title: Software Engineer Intern
+    company: Brightleaf LLC
+    tech: [OpenAI API]
+    location: Denver, CO
+    dates: June 2025 -- August 2025
+    bullets:
+      - id: bl-1
+        text: "Built an end-to-end multi-agent pipeline in Python with LangGraph that turns support tickets into draft help articles, generating **12 drafts per week across 3 agents** with distinct roles"
+      - id: bl-2
+        text: "Built a prompt-evaluator agent that checks every draft against its source tickets and regenerates failures, **cutting rejected drafts from 45% to 12%** at a cost of 2 minutes per run"
+      - id: bl-3
+        text: "Deployed on Flask, PostgreSQL and AWS (EC2, RDS) for 3 support teams; teams who published the drafts saw **25% fewer repeat tickets** over 2 months"
+
+  - id: harborline
+    title: Data Intern
+    company: Harborline Inc.
+    location: Denver, CO
+    dates: June 2024 -- August 2024
+    bullets:
+      - id: hl-1
+        text: "Automated weekly report workflows in Python (pandas) for 2,000+ records, **saving the team 6+ hours per week**"
+      - id: hl-2
+        text: "Built validation logic in Python and SQL for inventory files that **cut import errors by 20%**"
+
+projects:
+  - id: traillog
+    name: TrailLog
+    tech: [TypeScript, React Native, Supabase, PostgreSQL]
+    dates: May 2026 -- Present
+    bullets:
+      - id: tl-1
+        text: "Built an offline-first hiking-log app in React Native and TypeScript on Supabase/PostgreSQL, with **sync that merges edits from two devices**"
+      - id: tl-2
+        text: "Matched trail names to public map data with fuzzy matching at **75% match accuracy**, served through 3 Supabase edge functions"
+
+  - id: event-sync
+    name: Campus Event Sync
+    tech: [Python, Playwright, BeautifulSoup, Google Calendar API]
+    dates: January 2026 -- February 2026
+    bullets:
+      - id: es-1
+        text: "Built a Python tool that reads **3 club event pages** with Playwright and BeautifulSoup and adds events to Google Calendar, used by **60 students**"
+      - id: es-3
+        text: "Built event deduplication so a second run never adds the same event twice"
+
+  - id: teaching-os
+    name: Teaching Operating System
+    tech: [C, RISC-V, Assembly]
+    dates: February 2026 -- May 2026
+    bullets:
+      - id: os-1
+        text: "Implemented a **thread scheduler** plus condition variables and reader-writer locks for a small teaching kernel"
+      - id: os-2
+        text: "Built a **VirtIO block device driver** handling interrupt-driven I/O and DMA buffer management"
+      - id: os-3
+        text: "Traced race conditions and context-switch bugs with GDB"
+
+  - id: image-classifier
+    name: Leaf Image Classifier
+    tech: [Python, PyTorch, NumPy]
+    dates: November 2025 -- December 2025
+    bullets:
+      - id: ic-1
+        text: "Trained a small neural network in PyTorch that sorts leaf photos into 12 species at 90% accuracy"
+      - id: ic-2
+        text: "Quantized the model, reducing inference time by 35%"
+      - id: ic-3
+        text: "Wrote the NumPy preprocessing that crops and normalizes each photo"
+      - id: ic-4
+        text: "Built a command-line tool that labels a folder of photos"
+
+  - id: demo-soc
+    name: Demo System-on-Chip
+    tech: [SystemVerilog, C]
+    dates: October 2025
+    bullets:
+      - id: soc-1
+        text: "Built a small System-on-Chip that connects a soft processor, memory and peripherals"
+      - id: soc-2
+        text: "Implemented SPI communication between the soft processor and an ADXL345 accelerometer"
+      - id: soc-3
+        text: "Wrote C firmware that reads the sensor and draws a tilt meter"
+      - id: soc-4
+        text: "Checked bus timing in simulation before testing on the board"
+
+  - id: tiny-cpu
+    name: Tiny CPU Design
+    tech: [SystemVerilog]
+    dates: September 2025 -- October 2025
+    bullets:
+      - id: cpu-1
+        text: "Designed a 16-bit processor with a small teaching instruction set"
+      - id: cpu-2
+        text: "Built the ALU, register file and control unit"
+      - id: cpu-3
+        text: "Added branching and memory instructions"
+      - id: cpu-4
+        text: "Ran test programs on an FPGA board with switches and LEDs for input and output"
+
+  - id: calculator
+    name: 4 Bit Calculator
+    tech: []
+    dates: August 2025 -- September 2025
+    bullets:
+      - id: calc-1
+        text: "Partnered to build a 4-bit calculator from logic chips on a breadboard"
+      - id: calc-2
+        text: "Added subtraction by reusing the adder with inverted inputs"
+      - id: calc-3
+        text: "Designed a state machine that steps through each operation"
+      - id: calc-4
+        text: "Checked every input pair with LED displays"
+
+# `items` always appear (the tailoring step may reorder them).
+# `extra` items are backed by an entry above and appear only when the posting asks for them.
+skills:
+  - group: Languages
+    items: [Python, Java, TypeScript, JavaScript, SQL, C, C++]
+    extra: [RISC-V Assembly, SystemVerilog]
+  - group: AI & LLMs
+    items: [LangGraph, OpenAI API, PyTorch, Claude Code]
+  - group: Frameworks & Data
+    items: [Spring Boot, Flask, React, React Native, PostgreSQL, Supabase]
+    extra: [Oracle, NumPy, Pandas, BeautifulSoup]
+  - group: Infrastructure
+    items: ["AWS (EC2, RDS)", Docker, Kubernetes, Micrometer, Playwright, Git, Linux]
+    extra: [REST APIs, GDB, JaCoCo, FPGA, Google Calendar API]

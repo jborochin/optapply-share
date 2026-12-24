@@ -1,0 +1,10 @@
+<div class="result{{ ' is-error' if error }}" role="status">
+  {% if error and field %}<p class="card-q">{{ field.label }}</p>{% endif %}{# the question stays on screen beside its error #}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if message %}<p class="ok">{{ message }}</p>{% endif %}
+  {% if released %}<p class="ok">{{ released }}</p>{% endif %}
+  {% if only_this_job %}
+    <button class="btn btn-ghost" hx-post="/field/{{ only_this_job }}/only-this-job" hx-target="closest .result" hx-swap="outerHTML">Only this job</button>
+  {% endif %}
+  {% if error and field %}{% include "_field_form.html" %}{% endif %}
+</div>

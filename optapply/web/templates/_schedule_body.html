@@ -1,0 +1,113 @@
+{% set kind_icons = {"hunt": "zap", "scout": "search", "apply": "send"} %}
+<div id="sched" class="sched">
+  {% if message or error %}
+    <div class="banner {{ 'banner-error' if error else 'banner-ok' }}" role="status">{{ icon("alert" if error else "check", 16) }}<span>{{ error or message }}</span></div>
+  {% endif %}
+  {% if not tasks_available %}
+    <div class="banner banner-warn" role="note">{{ icon("alert", 16) }}<span>Scheduled runs use Windows Task Scheduler. On this computer they're saved but won't fire, so use Run now instead.</span></div>
+  {% endif %}
+
+  <section class="panel week" aria-label="This week's runs">
+    <div class="week-hours" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <div class="week-grid">
+      {% for cell in grid %}
+        <div class="week-day{{ ' today' if cell.day == today_key }}">
+          <div class="week-label">{{ cell.day|capitalize }}</div>
+          <div class="week-track">
+            {% for s in cell.runs %}
+              {% set h, m = s.time.split(":") %}
+              <span class="week-run kind-{{ s.kind }}" style="--t: {{ (h|int * 60 + m|int) / 1440 }}; --i: {{ loop.index0 + loop.length }}" title="{{ s.label }} at {{ s.time }}">
+                <span class="mono">{{ s.time }}</span>
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="legend">
+      {% for key, spec in KINDS.items() %}<span class="legend-item"><span class="swatch kind-{{ key }}"></span>{{ spec.label }}</span>{% endfor %}
+    </div>
+  </section>
+
+  <div class="split sched-split">
+    <section class="panel" aria-labelledby="sched-list">
+      <div class="panel-head"><h2 id="sched-list">Schedules</h2><span class="count mono">{{ schedules|length }}</span></div>
+      {% if schedules %}
+        <ul class="sched-list">
+          {% for s in schedules %}
+            <li class="sched-item{{ ' off' if not s.enabled }}">
+              <span class="kind-icon kind-{{ s.kind }}">{{ icon(kind_icons[s.kind], 18) }}</span>
+              <div class="sched-text">
+                <div class="sched-title"><span class="mono">{{ s.time }}</span> · {{ s.label }}</div>
+                <div class="dim">{{ s.days_label }}{% if s.note %} · {{ s.note }}{% endif %}</div>
+              </div>
+              <button class="switch" type="button" role="switch" aria-checked="{{ 'true' if s.enabled else 'false' }}"
+                      aria-label="{{ 'Pause' if s.enabled else 'Turn on' }} {{ s.label|lower }} at {{ s.time }}"
+                      hx-post="/schedule/{{ s.id }}/toggle" hx-target="#sched" hx-swap="outerHTML"><span></span></button>
+              <button class="icon-btn" type="button" aria-label="Delete {{ s.label|lower }} at {{ s.time }}"
+                      hx-post="/schedule/{{ s.id }}/delete" hx-target="#sched" hx-swap="outerHTML"
+                      hx-confirm="Delete the {{ s.label|lower }} at {{ s.time }}?">{{ icon("trash", 16) }}</button>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty">{{ icon("schedule", 26) }}<p class="empty-title">No schedules yet</p><p>A full hunt on weekday mornings is a good start: new postings land overnight.</p></div>
+      {% endif %}
+
+      {% if upcoming %}
+        <h3 class="sub-head">Coming up</h3>
+        <ol class="upcoming">
+          {% for u in upcoming %}
+            <li><span class="swatch kind-{{ u.schedule.kind }}"></span><span>{{ u.schedule.label }}</span>
+              <span class="dim">{{ when(u.at)|capitalize }}</span><span class="mono">{{ u.at.strftime("%H:%M") }}</span></li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="sched-new">
+      <div class="panel-head"><h2 id="sched-new">New schedule</h2></div>
+      <form class="sched-form" hx-post="/schedule" hx-target="#sched" hx-swap="outerHTML">
+        <fieldset class="field">
+          <legend>What the agent does</legend>
+          <div class="kind-cards">
+            {% for key, spec in KINDS.items() %}
+              <label class="kind-card">
+                <input type="radio" name="kind" value="{{ key }}" {{ 'checked' if loop.first }}>
+                <span class="kind-card-body">
+                  <span class="kind-icon kind-{{ key }}">{{ icon(kind_icons[key], 18) }}</span>
+                  <span><b>{{ spec.label }}</b><span class="dim">{{ spec.about }}</span></span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Days</legend>
+          <div class="days">
+            {% for d in DAYS %}
+              <label class="day"><input type="checkbox" name="days" value="{{ d }}" {{ 'checked' if loop.index <= 5 }}><span>{{ d[:2]|capitalize }}</span></label>
+            {% endfor %}
+          </div>
+          <div class="presets">
+            <button class="link-btn" type="button" data-days="mon,tue,wed,thu,fri">Weekdays</button>
+            <button class="link-btn" type="button" data-days="mon,tue,wed,thu,fri,sat,sun">Every day</button>
+            <button class="link-btn" type="button" data-days="sat,sun">Weekends</button>
+          </div>
+        </fieldset>
+        <div class="field-row">
+          <div class="field">
+            <label for="sched-time">Time</label>
+            <input id="sched-time" class="input mono" type="time" name="time" value="07:00" required>
+          </div>
+          <div class="field grow">
+            <label for="sched-note">Note <span class="dim">(optional)</span></label>
+            <input id="sched-note" class="input" name="note" maxlength="60" placeholder="Morning sweep">
+          </div>
+        </div>
+        <p class="hint">Your PC has to be on and signed in at that time. If a run is still going when the next one is due, the next one is skipped instead of doubling up.</p>
+        <div class="btns"><span class="btns-gap"></span><button class="btn btn-primary" type="submit">{{ icon("plus", 16) }}Add schedule</button></div>
+      </form>
+    </section>
+  </div>
+</div>

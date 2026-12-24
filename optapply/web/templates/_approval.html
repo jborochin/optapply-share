@@ -1,0 +1,58 @@
+{% set rows = fill_rows(job.fill) %}
+{% set editable = job.state == "awaiting_approval" %}
+<div class="panel-head"><h2>What will be sent</h2></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if message %}<p class="ok" role="status">{{ message }}</p>{% endif %}
+{% if rows %}
+  <dl class="answers">
+    {% for r in rows %}
+      <dt>{{ r.label }}</dt>
+      <dd>{{ r.value }}
+        {% if r.edited %}<span class="edited">edited</span>{% endif %}
+        {% if editable and r.kind != "file" %}<button class="link-btn" type="button" data-edit="edit-{{ loop.index }}" aria-expanded="false" aria-controls="edit-{{ loop.index }}">Edit</button>{% endif %}
+      </dd>
+      {% if editable and r.kind != "file" %}
+        <dd class="answer-edit" id="edit-{{ loop.index }}" hidden>
+          <form hx-post="/approve/{{ job.id }}/answer" hx-target="#approval" hx-swap="innerHTML" hx-sync="this:drop">
+            <input type="hidden" name="key" value="{{ r.key }}">
+            <input type="hidden" name="tag" value="{{ fill_tag(job.fill) }}">
+            {% if r.options and r.kind == "multiselect" %}
+              {% set picked = r.raw.split("
+") %}
+              <div class="choices">{% for opt in r.options %}<label class="choice"><input type="checkbox" name="value" value="{{ opt }}" {{ 'checked' if opt in picked }}><span>{{ opt }}</span></label>{% endfor %}</div>
+            {% elif r.options %}
+              <label class="sr-only" for="val-{{ loop.index }}">{{ r.label }}</label>
+              <select id="val-{{ loop.index }}" name="value" class="input">{% for opt in r.options %}<option {{ 'selected' if opt == r.raw }}>{{ opt }}</option>{% endfor %}</select>
+            {% elif r.kind == "textarea" or r.raw|length > 60 %}
+              <label class="sr-only" for="val-{{ loop.index }}">{{ r.label }}</label>
+              <textarea id="val-{{ loop.index }}" name="value" class="input" rows="5">{{ r.raw }}</textarea>
+            {% else %}
+              <label class="sr-only" for="val-{{ loop.index }}">{{ r.label }}</label>
+              <input id="val-{{ loop.index }}" name="value" class="input" value="{{ r.raw }}" autocomplete="off">
+            {% endif %}
+            {% if r.kind != "textarea" %}
+              <label class="check"><input type="checkbox" name="reuse" value="1" checked> Use on future forms too</label>
+            {% endif %}
+            <div class="btns"><button class="btn" type="button" data-edit="edit-{{ loop.index }}">Cancel</button><span class="btns-gap"></span><button class="btn btn-primary" type="submit">Save</button></div>
+          </form>
+        </dd>
+      {% endif %}
+    {% endfor %}
+  </dl>
+  {% if editable and rows|selectattr("edited")|list %}
+    <p class="card-text dim">The screenshot shows the form before your edits. Edited answers are typed in when you press Submit.</p>
+  {% endif %}
+{% else %}<p class="dim">Only standard contact fields.</p>{% endif %}
+{% if editable %}
+  <div class="files">
+    {% if has_file(job, "resume.pdf") %}<a class="btn btn-ghost" href="/files/{{ job.id }}/resume.pdf" target="_blank" data-shot="{{ job.company }} · resume" data-src="/preview/{{ job.id }}/resume.pdf" data-path="{{ file_path(job, 'resume.pdf') }}" data-reveal="{{ '/reveal/%d/resume.pdf'|format(job.id) if can_reveal else '' }}">{{ icon("file", 15) }}Resume PDF</a>{% endif %}
+    {% if has_file(job, "cover_letter.pdf") %}<a class="btn btn-ghost" href="/files/{{ job.id }}/cover_letter.pdf" target="_blank" data-shot="{{ job.company }} · cover letter" data-src="/preview/{{ job.id }}/cover_letter.pdf" data-path="{{ file_path(job, 'cover_letter.pdf') }}" data-reveal="{{ '/reveal/%d/cover_letter.pdf'|format(job.id) if can_reveal else '' }}">{{ icon("file", 15) }}Cover letter</a>{% endif %}
+  </div>
+  <div class="btns">
+    <button class="btn" hx-post="/skip/{{ job.id }}" hx-vals='{"tag": "{{ fill_tag(job.fill) }}"}' hx-target="#approval" hx-swap="innerHTML">Skip</button>
+    <button class="btn btn-primary grow" hx-post="/approve/{{ job.id }}" hx-vals='{"tag": "{{ fill_tag(job.fill) }}"}' hx-target="#approval" hx-swap="innerHTML"
+            hx-confirm="Submit this application to {{ job.company }}?">{{ icon("send", 16) }}Submit</button>
+  </div>
+{% else %}
+  <p class="dim">This job is {{ job.state.replace("_", " ") }}.</p>
+{% endif %}

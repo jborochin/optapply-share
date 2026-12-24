@@ -1,0 +1,158 @@
+%-------------------------
+% Resume in Latex
+% Author : Jake Gutierrez
+% Based off of: https://github.com/sb2nov/resume
+% License : MIT
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.55in}
+\addtolength{\evensidemargin}{-0.55in}
+\addtolength{\textwidth}{1.1in}
+\addtolength{\topmargin}{-.6in}
+\addtolength{\textheight}{1.3in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-6pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-6pt}]
+
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1\vspace{-3pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-3pt}}
+
+%-------------------------------------------
+\begin{document}
+
+\begin{center}
+    \textbf{\Huge \scshape Alex Sample} \\ \vspace{1pt}
+    \small 555-010-0199 $|$ \href{mailto:alexsample@example.com}{\underline{alexsample@example.com}} $|$
+    \href{https://linkedin.com/in/alexsample}{\underline{linkedin.com/in/alexsample}} $|$
+    \href{https://github.com/alexsample}{\underline{github.com/alexsample}}
+\end{center}
+
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {University of Minnesota at Twin-Cities}{Minneapolis, MN}
+      {Bachelor of Science in Computer Engineering, GPA: 3.50/4.00}{August 2023 -- May 2027}
+    \vspace{1pt}\item\small{\textbf{Relevant Coursework}{: Data Structures, Algorithms, Operating Systems, Databases, Machine Learning, Computer Networks, Software Engineering}}\vspace{-2pt}
+  \resumeSubHeadingListEnd
+
+\section{Experience}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Software Engineer Intern}{May 2026 -- August 2026}
+      {Northwind Inc.}{Denver, CO}
+      \resumeItemListStart
+        \resumeItem{Built a shipment-tracking service (Java/Spring Boot, React/TypeScript) \textbf{adopted by 8 teams} across 30+ Northwind Fleet microservices, letting teams trace and correct orders without a support ticket and \textbf{cutting lookup time from 2 hours to 10 minutes}}
+        \resumeItem{Designed a RESTful import API for per-region, per-carrier, and batch uploads, \textbf{removing a 2,000-row file limit} and \textbf{cutting partner onboarding from 3 days to 15 minutes}}
+        \resumeItem{Kept order lookup at \textbf{99.5\% availability through database outages} with a two-tier fallback, serving \textbf{400 requests per second at 45 ms p99} latency, instrumented with Micrometer}
+        \resumeItem{Shipped to production with \textbf{91\% line and 84\% branch coverage} and zero data-loss incidents}
+      \resumeItemListEnd
+    \resumeSubheading
+      {Software Engineer Intern}{June 2025 -- August 2025}
+      {Brightleaf LLC}{Denver, CO}
+      \resumeItemListStart
+        \resumeItem{Built an end-to-end multi-agent pipeline in Python with LangGraph that turns support tickets into draft help articles, generating \textbf{12 drafts per week across 3 agents} with distinct roles}
+        \resumeItem{Built a prompt-evaluator agent that checks every draft against its source tickets and regenerates failures, \textbf{cutting rejected drafts from 45\% to 12\%} at a cost of 2 minutes per run}
+        \resumeItem{Deployed on Flask, PostgreSQL and AWS (EC2, RDS) for 3 support teams; teams who published the drafts saw \textbf{25\% fewer repeat tickets} over 2 months}
+      \resumeItemListEnd
+    \resumeSubheading
+      {Data Intern}{June 2024 -- August 2024}
+      {Harborline Inc.}{Denver, CO}
+      \resumeItemListStart
+        \resumeItem{Automated weekly report workflows in Python (pandas) for 2,000+ records, \textbf{saving the team 6+ hours per week}}
+        \resumeItem{Built validation logic in Python and SQL for inventory files that \textbf{cut import errors by 20\%}}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{TrailLog} $|$ \emph{TypeScript, React Native, Supabase, PostgreSQL}}{May 2026 -- Present}
+          \resumeItemListStart
+            \resumeItem{Built an offline-first hiking-log app in React Native and TypeScript on Supabase/PostgreSQL, with \textbf{sync that merges edits from two devices}}
+            \resumeItem{Matched trail names to public map data with fuzzy matching at \textbf{75\% match accuracy}, served through 3 Supabase edge functions}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Campus Event Sync} $|$ \emph{Python, Playwright, BeautifulSoup}}{January 2026 -- February 2026}
+          \resumeItemListStart
+            \resumeItem{Built a Python tool that reads \textbf{3 club event pages} with Playwright and BeautifulSoup and adds events to Google Calendar, used by \textbf{60 students}}
+            \resumeItem{Built event deduplication so a second run never adds the same event twice}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Teaching Operating System} $|$ \emph{C, RISC-V, Assembly}}{February 2026 -- May 2026}
+          \resumeItemListStart
+            \resumeItem{Implemented a \textbf{thread scheduler} plus condition variables and reader-writer locks for a small teaching kernel}
+            \resumeItem{Built a \textbf{VirtIO block device driver} handling interrupt-driven I/O and DMA buffer management}
+            \resumeItem{Traced race conditions and context-switch bugs with GDB}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: Python, Java, TypeScript, JavaScript, SQL, C, C++} \\
+     \textbf{AI \& LLMs}{: LangGraph, OpenAI API, PyTorch, Claude Code} \\
+     \textbf{Frameworks \& Data}{: Spring Boot, Flask, React, React Native, PostgreSQL, Supabase} \\
+     \textbf{Infrastructure}{: AWS (EC2, RDS), Docker, Kubernetes, Micrometer, Playwright, Git, Linux}
+    }}
+ \end{itemize}
+
+\end{document}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Applied · optapply{% endblock %}
+{% block body %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ tally.interview }} interviews · {{ tally.offer }} offers · {{ tally.rejected }} rejected</p>
+    <h1>Applied <span class="dim mono">{{ rows|length }}</span></h1>
+  </div>
+</header>
+
+<section class="panel flush" aria-label="Applications">
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Role</th><th scope="col" class="hide-sm">Last change</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      {% for job in rows %}
+        {% set letters, mtone = monogram(job.company_label) %}
+        {% set label, tone = state_meta(job.state) %}
+        <tr>
+          <td><div class="role-cell"><span class="mono-badge sm tone-{{ mtone }}" aria-hidden="true">{{ letters }}</span>
+            <div><a class="row-link co" href="/application/{{ job.id }}">{{ job.company_label }}</a><div class="dim">{{ job.title_label }}</div><div class="place" title="{{ job.locations|join("; ") }}">{{ place(job) }}</div></div></div></td>
+          <td class="dim mono hide-sm">{{ last(job.id)[:10] }}</td>
+          <td><span class="chip chip-{{ tone }}" data-state="{{ job.state }}">{{ label }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty">{{ icon("applied", 26) }}<p class="empty-title">No applications yet</p><p>Every submitted application lands here with the answers that were sent.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

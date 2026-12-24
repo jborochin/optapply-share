@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Add job · optapply{% endblock %}
+{% block body %}
+<a class="back" href="/jobs" hx-boost="true">{{ icon("back", 16) }}Roles</a>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">You found it, optapply writes the resume</p>
+    <h1>Add job</h1>
+  </div>
+</header>
+
+<section class="panel add-panel">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form class="add-form" method="post" action="/add">
+    <div class="field">
+      <label for="add-link">Link</label>
+      <input id="add-link" name="link" class="input" inputmode="url" autocomplete="off" placeholder="https://…" value="{{ values.link }}">
+    </div>
+    <div class="field">
+      <label for="add-description">Description</label>
+      <textarea id="add-description" name="description" class="input" rows="10" placeholder="Paste the job description. Needed for LinkedIn and Workday links.">{{ values.description }}</textarea>
+    </div>
+    <div class="field-pair">
+      <div class="field">
+        <label for="add-company">Company <span class="dim">optional</span></label>
+        <input id="add-company" name="company" class="input" autocomplete="off" value="{{ values.company }}">
+      </div>
+      <div class="field">
+        <label for="add-title">Title <span class="dim">optional</span></label>
+        <input id="add-title" name="title" class="input" autocomplete="off" value="{{ values.title }}">
+      </div>
+    </div>
+    <div class="btns">
+      <span class="card-text dim">optapply never submits a job you add. You press Submit.</span>
+      <span class="btns-gap"></span>
+      <button class="btn btn-primary" type="submit">Tailor resume</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+<section class="agent{{ ' is-running' if running }}" id="agent" hx-get="/agent" hx-trigger="every 4s" hx-swap="outerHTML" aria-label="Agent status">
+  <div class="orb" aria-hidden="true"><span class="orb-core"></span><span class="orb-ring"></span><span class="orb-ring r2"></span></div>
+  <div class="agent-body">
+    <p class="eyebrow">{{ "Agent working" if running else "Agent idle" }}</p>
+    {% if running %}
+      <h2 class="agent-line">Running now. New activity shows up as it happens.</h2>
+    {% elif next %}
+      <h2 class="agent-line">Next {{ KINDS[next.schedule.kind].short }} {{ next_when }} at <span class="mono">{{ next.at.strftime("%H:%M") }}</span></h2>
+    {% else %}
+      <h2 class="agent-line">No runs scheduled yet. <a class="link" href="/schedule">Set a schedule</a></h2>
+    {% endif %}
+    {% if latest %}
+      <p class="agent-last">
+        Last run {{ latest_ago }}
+        {% if latest.ok %}
+          {% for part in summary_parts(latest.summary)[:4] %}<span class="tok">{{ part }}</span>{% endfor %}
+        {% else %}<span class="tok tok-red">failed: {{ latest.error[:90] }}</span>{% endif %}
+      </p>
+    {% else %}
+      <p class="agent-last">No runs yet.</p>
+    {% endif %}
+  </div>
+  <div class="agent-meta">
+    <div class="meter" role="img" aria-label="{{ today }} of {{ prefs.daily_submit_cap }} submissions used today">
+      <div class="meter-top"><span>Sent today</span><span class="mono">{{ today }}<span class="dim"> / {{ prefs.daily_submit_cap }}</span></span></div>
+      <div class="meter-bar"><span style="--v: {{ [today / (prefs.daily_submit_cap or 1), 1]|min }}"></span></div>
+    </div>
+    <span class="chip {{ 'chip-lime' if prefs.apply_mode == 'live' else 'chip-grey' }}">{{ icon("zap" if prefs.apply_mode == "live" else "eye", 14) }}{{ "Live: submits on its own" if prefs.apply_mode == "live" else "Dry run: you approve each form" }}</span>
+  </div>
+</section>

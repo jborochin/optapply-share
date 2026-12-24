@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Approve {{ job.company }} · optapply{% endblock %}
+{% block body %}
+{% set letters, mtone = monogram(job.company) %}
+<a class="back" href="/" hx-boost="true">{{ icon("back", 16) }}Overview</a>
+<header class="page-head detail-head">
+  <div class="detail-id">
+    <span class="mono-badge lg tone-{{ mtone }}" aria-hidden="true">{{ letters }}</span>
+    <div>
+      <h1>{{ job.company }}</h1>
+      <p class="detail-sub">{{ job.title }} · {{ place(job) }}{% if job.score is not none %} · score {{ job.score }}{% endif %}</p>
+    </div>
+  </div>
+</header>
+
+<div class="split review">
+  <section class="panel flush shot-frame" aria-label="Filled form">
+    {% if has_file(job, "filled.png") %}
+      <a href="/files/{{ job.id }}/filled.png?v={{ fill_tag(job.fill) }}" target="_blank" data-shot="{{ job.company }} · the filled form"><img class="shot" src="/files/{{ job.id }}/filled.png?v={{ fill_tag(job.fill) }}" alt="Screenshot of the filled application form"></a>
+    {% else %}
+      <div class="empty">{{ icon("eye", 26) }}<p>No screenshot for this form.</p></div>
+    {% endif %}
+  </section>
+
+  <aside class="panel sticky" id="approval">
+    {% include "_approval.html" %}
+  </aside>
+</div>
+{% endblock %}

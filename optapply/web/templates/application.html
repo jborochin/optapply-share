@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ job.company_label }} · optapply{% endblock %}
+{% block body %}
+{% set letters, mtone = monogram(job.company_label) %}
+{% set label, tone = state_meta(job.state) %}
+<a class="back" href="/applied" hx-boost="true">{{ icon("back", 16) }}Applied</a>
+<header class="page-head detail-head">
+  <div class="detail-id">
+    <span class="mono-badge lg tone-{{ mtone }}" aria-hidden="true">{{ letters }}</span>
+    <div>
+      <h1>{{ job.company_label }}</h1>
+      <p class="detail-sub">{{ job.title_label }} · {{ job.locations|join("; ") or "location n/a" }} · {{ job.state }}</p>
+    </div>
+  </div>
+  <div class="head-actions">
+    {% if job.url|web_url %}<a class="btn btn-ghost" href="{{ job.url|web_url }}" target="_blank" rel="noopener">{{ icon("external", 16) }}Posting</a>{% endif %}
+    {% if has_file(job, "resume.pdf") %}<a class="btn" href="/files/{{ job.id }}/resume.pdf" target="_blank" data-shot="{{ job.company_label }} · resume" data-src="/preview/{{ job.id }}/resume.pdf" data-path="{{ file_path(job, 'resume.pdf') }}" data-reveal="{{ '/reveal/%d/resume.pdf'|format(job.id) if can_reveal else '' }}">{{ icon("file", 16) }}Resume sent</a>{% endif %}
+    {% if has_file(job, "cover_letter.pdf") %}<a class="btn" href="/files/{{ job.id }}/cover_letter.pdf" target="_blank" data-shot="{{ job.company_label }} · cover letter" data-src="/preview/{{ job.id }}/cover_letter.pdf" data-path="{{ file_path(job, 'cover_letter.pdf') }}" data-reveal="{{ '/reveal/%d/cover_letter.pdf'|format(job.id) if can_reveal else '' }}">{{ icon("file", 16) }}Cover letter sent</a>{% endif %}
+  </div>
+</header>
+
+<div class="split review">
+  <section class="panel flush shot-frame" aria-label="Screenshots">
+    {% if has_file(job, "submitted.png") %}<a href="/files/{{ job.id }}/submitted.png" target="_blank" data-shot="{{ job.company_label }} · the confirmation page"><img class="shot" src="/files/{{ job.id }}/submitted.png" alt="The confirmation page"></a>{% endif %}
+    {% if has_file(job, "filled.png") %}<a href="/files/{{ job.id }}/filled.png" target="_blank" data-shot="{{ job.company_label }} · the filled form"><img class="shot" src="/files/{{ job.id }}/filled.png" alt="The filled application form"></a>{% endif %}
+    {% if not has_file(job, "submitted.png") and not has_file(job, "filled.png") %}<div class="empty">{{ icon("eye", 26) }}<p>No screenshots for this application.</p></div>{% endif %}
+  </section>
+
+  <div class="stack">
+    <section class="panel" id="status">
+      <div class="panel-head"><h2>Status</h2><span class="chip chip-{{ tone }}">{{ label }}</span></div>
+      <div class="choices">
+        {% for s in statuses %}
+          <button class="btn {{ 'btn-primary' if s == job.state }}" hx-post="/job/{{ job.id }}/status" hx-vals='{"status": "{{ s }}", "from": "{{ job.state }}"}' hx-sync="closest .panel:drop" hx-target="#status" hx-swap="innerHTML">{{ s }}</button>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Answers sent</h2></div>
+      {% if record %}
+        <p class="dim">Submitted by optapply · <span class="mono">{{ record.submitted_at[:16].replace("T", " ") }} UTC</span> · {{ record.mode }}</p>
+      {% else %}
+        <p class="dim">Applied by you.</p>
+      {% endif %}
+      {% if sent %}<dl class="answers">{% for label, value in sent %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

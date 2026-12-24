@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Overview · optapply{% endblock %}
+{% block body %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ today_label }}</p>
+    <h1>Overview</h1>
+  </div>
+  <div class="head-actions">
+    <button class="btn" type="button" hx-post="/scout" hx-target="#toast" hx-swap="innerHTML">{{ icon("search", 16) }}Scout new roles</button>
+    <button class="btn" type="button" hx-post="/apply" hx-target="#toast" hx-swap="innerHTML">{{ icon("send", 16) }}Apply queued</button>
+    <button class="btn btn-primary" type="button" hx-post="/run" hx-target="#toast" hx-swap="innerHTML">{{ icon("play", 16) }}Run full hunt</button>
+  </div>
+</header>
+
+{% include "_agent.html" %}
+
+<section class="kpis" aria-label="This week">
+  <div class="kpi"><span class="kpi-label">New roles · 7 days</span><span class="kpi-num mono">{{ stats.new_week }}</span></div>
+  <div class="kpi"><span class="kpi-label">Resumes tailored · 7 days</span><span class="kpi-num mono">{{ stats.tailored_week }}</span></div>
+  <div class="kpi{{ ' kpi-hot' if items }}"><span class="kpi-label">Waiting on you</span><span class="kpi-num mono">{{ items|length }}</span></div>
+  <div class="kpi"><span class="kpi-label">Score threshold</span><span class="kpi-num mono">{{ prefs.score_threshold }}<span class="dim">/100</span></span></div>
+</section>
+
+<div class="split">
+  <section class="panel queue-panel" aria-labelledby="needs-you">
+    <div class="panel-head">
+      <h2 id="needs-you">Needs you</h2>
+      <span class="count mono">{{ items|length }}</span>
+    </div>
+    {% set groups = {"code": "now", "approve": "approve", "answer": "answer", "tech": "answer", "yourself": "yourself",
+                     "manual": "yourself", "check": "check"} %}
+    {% if items|length > 4 %}
+    <div class="filters queue-filters" role="toolbar" aria-label="Filter what needs you" data-filter-group="queue">
+      <button class="filter on" type="button" data-filter="all" aria-pressed="true">All <span class="mono">{{ items|length }}</span></button>
+      {% for key, label in (("approve", "Approve"), ("answer", "Answer"), ("yourself", "Apply yourself"), ("check", "Check")) %}
+        {% set n = items|selectattr("kind", "in", groups|dictsort|selectattr(1, "equalto", key)|map(attribute=0)|list)|list|length %}
+        {% if n %}<button class="filter" type="button" data-filter="{{ key }}" aria-pressed="false">{{ label }} <span class="mono">{{ n }}</span></button>{% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="queue" data-filter-target="queue">
+      {% for item in items %}
+        <div class="queue-item" data-group="{{ groups[item.kind] }}">{% include "_card.html" %}</div>
+      {% else %}
+        <div class="empty">
+          {{ icon("check", 26) }}
+          <p class="empty-title">You're all caught up</p>
+          <p>Forms to approve, questions and codes land here. Scheduled runs keep going without you.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="rail">
+    <section class="panel" aria-labelledby="live">
+      <div class="panel-head">
+        <h2 id="live">Live activity</h2>
+        <span class="live-tag{{ ' on' if running }}"><span class="dot {{ 'run' if running }}"></span>{{ "Live" if running else "Idle" }}</span>
+      </div>
+      <div hx-get="/activity" hx-trigger="load, every 4s" hx-swap="innerHTML">
+        <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="pipeline">
+      <div class="panel-head"><h2 id="pipeline">Pipeline</h2><span class="dim small-text">all time</span></div>
+      <ol class="funnel">
+        {% for label, n in funnel %}
+          <li class="funnel-row" style="--v: {{ n / top }}; --i: {{ loop.index0 }}">
+            <span class="funnel-label">{{ label }}</span>
+            <span class="funnel-track"><span class="funnel-fill"></span></span>
+            <span class="funnel-num mono">{{ n }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+</div>
+{% endblock %}
